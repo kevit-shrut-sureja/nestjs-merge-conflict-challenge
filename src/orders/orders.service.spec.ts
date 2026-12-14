@@ -42,6 +42,15 @@ describe('OrdersService', () => {
       ).toThrow(BadRequestException);
     });
 
+    it('rejects more than 100 units of one SKU', () => {
+      expect(() =>
+        service.create({
+          customerName: 'Asha',
+          items: [{ sku: 'PEN', quantity: 101, price: 10 }],
+        }),
+      ).toThrow(BadRequestException);
+    });
+
     it('applies the coupon to the stored total', () => {
       const order = service.create({
         customerName: 'Asha',

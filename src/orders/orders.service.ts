@@ -15,6 +15,8 @@ export interface Order {
   createdAt: Date;
 }
 
+const MAX_QUANTITY_PER_SKU = 100;
+
 @Injectable()
 export class OrdersService {
   private readonly orders: Order[] = [];
@@ -26,6 +28,11 @@ export class OrdersService {
       if (seen.has(item.sku)) {
         throw new BadRequestException(
           `SKU ${item.sku} appears more than once; combine the quantities`,
+        );
+      }
+      if (item.quantity > MAX_QUANTITY_PER_SKU) {
+        throw new BadRequestException(
+          `At most ${MAX_QUANTITY_PER_SKU} units of ${item.sku} per order`,
         );
       }
       seen.add(item.sku);
