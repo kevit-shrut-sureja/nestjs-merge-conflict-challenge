@@ -15,21 +15,21 @@ describe('OrdersService', () => {
 
   describe('calculateTotal', () => {
     it('adds up price x quantity of every item', () => {
-      expect(service.calculateTotal(items)).toBe(100);
+      expect(service.calculateTotal(items, 0)).toBe(100);
     });
 
     it('rounds to 2 decimals', () => {
       expect(
-        service.calculateTotal([{ sku: 'GUM', quantity: 3, price: 0.333 }]),
+        service.calculateTotal([{ sku: 'GUM', quantity: 3, price: 0.333 }], 0),
       ).toBe(1);
     });
   });
 
   describe('create', () => {
-    it('stores the order with its total', () => {
+    it('stores the order with its total including 18% GST', () => {
       const order = service.create({ customerName: 'Asha', items });
       expect(order.id).toBe(1);
-      expect(order.total).toBe(100);
+      expect(order.total).toBe(118);
       expect(service.findOne(1)).toBe(order);
     });
 
@@ -46,6 +46,21 @@ describe('OrdersService', () => {
   describe('findOne', () => {
     it('throws for an unknown id', () => {
       expect(() => service.findOne(42)).toThrow(NotFoundException);
+    });
+  });
+
+  describe('GST', () => {
+    it('adds tax on top of the subtotal', () => {
+      expect(service.calculateTotal(items, 0.18)).toBe(118);
+    });
+
+    it('rounds the tax to 2 decimals', () => {
+      expect(
+        service.calculateTotal(
+          [{ sku: 'PEN', quantity: 1, price: 9.99 }],
+          0.18,
+        ),
+      ).toBe(11.79);
     });
   });
 });

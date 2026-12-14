@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { roundToCents } from '../common/money';
 import { CreateOrderDto, OrderItem } from './dto/create-order.dto';
+import { GST_RATE } from './pricing.constants';
 
 export interface Order {
   id: number;
@@ -31,12 +32,13 @@ export class OrdersService {
     return order;
   }
 
-  calculateTotal(items: OrderItem[]): number {
+  calculateTotal(items: OrderItem[], taxRate: number): number {
     const subtotal = items.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0,
     );
-    return roundToCents(subtotal);
+    const tax = subtotal * taxRate;
+    return roundToCents(subtotal + tax);
   }
 
   create(dto: CreateOrderDto): Order {
@@ -46,7 +48,7 @@ export class OrdersService {
       id: this.nextId++,
       customerName: dto.customerName,
       items: dto.items,
-      total: this.calculateTotal(dto.items),
+      total: this.calculateTotal(dto.items, GST_RATE),
       createdAt: new Date(),
     };
 
