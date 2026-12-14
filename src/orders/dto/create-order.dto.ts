@@ -1,25 +1,32 @@
-import { Type } from "class-transformer"
-import { ArrayNotEmpty, IsInt, IsNumber, IsString, Min, ValidateNested } from "class-validator"
+import { Type } from 'class-transformer';
+import {
+  ArrayNotEmpty,
+  IsInt,
+  IsNumber,
+  IsString,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 
 export class OrderItem {
-    @IsString()
-    sku: string
+  @IsString()
+  sku: string;
 
-    @IsInt()
-    @Min(1)
-    quantity: number
+  @IsInt()
+  @Min(1)
+  quantity: number;
 
-    @IsNumber()
-    @Min(0)
-    price: number
+  @IsNumber()
+  @Min(0)
+  price: number;
 }
 
 export class CreateOrderDto {
-    @IsString()
-    customerName: string
+  @IsString()
+  customerName: string;
 
-    @ArrayNotEmpty()
-    @ValidateNested({ each: true })
-    @Type(() => OrderItem)
-    items: OrderItem[]
+  @ArrayNotEmpty()
+  @ValidateNested({ each: true })
+  @Type(() => OrderItem)
+  items: OrderItem[];
 }
