@@ -19,18 +19,6 @@ export class OrdersService {
   private readonly orders: Order[] = [];
   private nextId = 1;
 
-  private validateItems(items: OrderItem[]): void {
-    const seen = new Set<string>();
-    for (const item of items) {
-      if (seen.has(item.sku)) {
-        throw new BadRequestException(
-          `SKU ${item.sku} appears more than once; combine the quantities`,
-        );
-      }
-      seen.add(item.sku);
-    }
-  }
-
   findAll(): Order[] {
     return this.orders;
   }
@@ -64,5 +52,17 @@ export class OrdersService {
 
     this.orders.push(order);
     return order;
+  }
+
+  private validateItems(items: OrderItem[]): void {
+    const seen = new Set<string>();
+    for (const item of items) {
+      if (seen.has(item.sku)) {
+        throw new BadRequestException(
+          `SKU ${item.sku} appears more than once; combine the quantities`,
+        );
+      }
+      seen.add(item.sku);
+    }
   }
 }
