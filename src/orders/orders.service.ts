@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { roundToCents } from '../common/money';
 import { CreateOrderDto, OrderItem } from './dto/create-order.dto';
+import { discountFor, findCoupon } from './coupons';
 
 export interface Order {
   id: number;
@@ -43,12 +44,19 @@ export class OrdersService {
     return order;
   }
 
-  calculateTotal(items: OrderItem[]): number {
+  calculateTotal(items: OrderItem[], couponCode?: string): number {
     const subtotal = items.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0,
     );
-    return roundToCents(subtotal);
+    if (!couponCode) {
+      return roundToCents(subtotal);
+    }
+    const coupon = findCoupon(couponCode);
+    if (!coupon) {
+      throw new BadRequestException(`Unknown coupon code ${couponCode}`);
+    }
+    return roundToCents(subtotal - discountFor(coupon, subtotal));
   }
 
   create(dto: CreateOrderDto): Order {
@@ -58,7 +66,7 @@ export class OrdersService {
       id: this.nextId++,
       customerName: dto.customerName,
       items: dto.items,
-      total: this.calculateTotal(dto.items),
+      total: this.calculateTotal(dto.items, dto.couponCode),
       createdAt: new Date(),
     };
 

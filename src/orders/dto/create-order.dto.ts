@@ -1,5 +1,5 @@
 import { Type } from "class-transformer"
-import { ArrayNotEmpty, IsInt, IsNumber, IsString, Min, ValidateNested } from "class-validator"
+import { ArrayNotEmpty, IsInt, IsNumber, IsOptional, IsString, Min, ValidateNested } from "class-validator"
 
 export class OrderItem {
     @IsString()
@@ -22,4 +22,8 @@ export class CreateOrderDto {
     @ValidateNested({ each: true })
     @Type(() => OrderItem)
     items: OrderItem[]
+
+    @IsOptional()
+    @IsString()
+    couponCode?: string
 }

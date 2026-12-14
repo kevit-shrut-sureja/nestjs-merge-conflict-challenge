@@ -41,11 +41,41 @@ describe('OrdersService', () => {
         }),
       ).toThrow(BadRequestException);
     });
+
+    it('applies the coupon to the stored total', () => {
+      const order = service.create({
+        customerName: 'Asha',
+        items,
+        couponCode: 'FLAT20',
+      });
+      expect(order.total).toBe(80);
+    });
   });
 
   describe('findOne', () => {
     it('throws for an unknown id', () => {
       expect(() => service.findOne(42)).toThrow(NotFoundException);
+    });
+  });
+
+  describe('coupons', () => {
+    it('SAVE10 takes 10% off', () => {
+      expect(service.calculateTotal(items, 'SAVE10')).toBe(90);
+    });
+
+    it('FLAT20 takes 20 off', () => {
+      expect(service.calculateTotal(items, 'FLAT20')).toBe(80);
+    });
+
+    it('never takes the total below 0', () => {
+      const cheap = [{ sku: 'GUM', quantity: 1, price: 5 }];
+      expect(service.calculateTotal(cheap, 'FLAT20')).toBe(0);
+    });
+
+    it('rejects an unknown coupon', () => {
+      expect(() => service.calculateTotal(items, 'FREE100')).toThrow(
+        BadRequestException,
+      );
     });
   });
 });
